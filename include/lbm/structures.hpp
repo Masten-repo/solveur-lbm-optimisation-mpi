@@ -4,8 +4,6 @@
 #include <cstdio>
 
 #include <lbm/config.hpp>
-#include <lbm/tpl.hpp>
-
 
 /// @brief Representation of a vector to manipulate macroscopic velocities.
 typedef double Vector[DIMENSIONS];
@@ -70,7 +68,6 @@ typedef struct lbm_data_file_s {
   lbm_file_header_t header;
   lbm_file_entry_t* entries;
 } lbm_data_file_t;
-#define rt_tpl_sync(comm, fence, sym) catof(resolve, _tpl, _sync)<decltype(fence)>(sym)
 
 /// @brief Initializes the local mesh.
 /// @param mesh Mesh to initialize.
@@ -110,6 +107,5 @@ static inline const double& Mesh_get_cell_const(const Mesh* mesh, int x, int y, 
 /// @brief Retrieves a pointer on the cell type of a mesh given its coordinates.
 static inline lbm_cell_type_t* lbm_cell_type_t_get_cell(const lbm_mesh_type_t* meshtype, uint32_t x, uint32_t y) {
   // Le tableau des types reste en scalaire 2D classique (Row-Major)
-  return &meshtype->types[y * meshtype->width + x]; 
+  return &meshtype->types[y * meshtype->width + x];
 }
-

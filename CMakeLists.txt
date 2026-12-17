@@ -8,9 +8,10 @@ project(
   HOMEPAGE_URL "https://dssgabriel.github.io/CHP203-TOP/project"
 )
 
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
 find_package(MPI 3.0 REQUIRED)
 find_package(OpenMP 4.0 REQUIRED)
-include(cmake/third-party.cmake)
 
 add_library(top.lbm-lib SHARED)
 add_executable(top.lbm-exe)
@@ -18,3 +19,13 @@ add_executable(top.display)
 
 add_subdirectory(src/lbm)
 add_subdirectory(src/bin)
+
+include(CTest)
+if(BUILD_TESTING)
+  find_package(Python3 COMPONENTS Interpreter)
+  if(Python3_Interpreter_FOUND)
+    add_test(NAME lbm-mpi COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tests/test_mpi.py)
+    set_tests_properties(lbm-mpi PROPERTIES
+      ENVIRONMENT "LBM_BUILD=${CMAKE_BINARY_DIR};MPIEXEC=${MPIEXEC_EXECUTABLE}" TIMEOUT 150)
+  endif()
+endif()

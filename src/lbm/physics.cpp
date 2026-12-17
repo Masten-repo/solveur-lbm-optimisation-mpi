@@ -1,5 +1,6 @@
 #include <lbm/physics.hpp>
 
+#include <algorithm>
 #include <cassert>
 #include <cstdlib>
 
@@ -105,7 +106,6 @@ void compute_cell_collision(Mesh* mesh_out, const Mesh* mesh_in, int x, int y) {
 
   // Loop on microscopic directions
   for (size_t k = 0; k < DIRECTIONS; k++) {
-    // call avec v2
     double f_eq = compute_equilibrium_profile_opt(v, density, k, v2);
     // Compute f_out
     Mesh_get_cell(mesh_out, x, y, k) = Mesh_get_cell_const(mesh_in, x, y, k) - RELAX_PARAMETER * (Mesh_get_cell_const(mesh_in, x, y, k) - f_eq);
@@ -123,7 +123,7 @@ void compute_bounce_back(Mesh* mesh, int x, int y) {
 }
 
 double helper_compute_poiseuille(const size_t i, const size_t size) {
-  const double y = (double)(i - 1);
+  const double y = static_cast<double>(i) - 1.0;
   const double L = (double)(size - 1);
   return 4.0 * INFLOW_MAX_VELOCITY / (L * L) * (L * y - y * y);
 }
@@ -136,7 +136,7 @@ void compute_inflow_zou_he_poiseuille_distr(const Mesh* mesh_in, Mesh* mesh_out,
   // Set macroscopic fluid info
   // Poiseuille distribution on X and null on Y
   // We just want the norm, so `v = v_x`
-  const double v = helper_compute_poiseuille(id_y, mesh_in->height);
+  const double v = helper_compute_poiseuille(id_y, MESH_HEIGHT);
 
   // Compute rho from U and inner flow on surface
   const double rho = (Mesh_get_cell_const(mesh_in, x, y, 0) + Mesh_get_cell_const(mesh_in, x, y, 2) + Mesh_get_cell_const(mesh_in, x, y, 4) + 2 * (Mesh_get_cell_const(mesh_in, x, y, 3) + Mesh_get_cell_const(mesh_in, x, y, 6) + Mesh_get_cell_const(mesh_in, x, y, 7))) / (1.0 - v);
@@ -173,7 +173,8 @@ void compute_outflow_zou_he_const_density(Mesh* mesh, int x, int y) {
 }
 
 void special_cells(Mesh* mesh, lbm_mesh_type_t* mesh_type, const lbm_comm_t* mesh_comm) {
-  // Loop on all inner cells
+  // Match the supplied solver: bounce back on the interior obstacle. The
+  // physical ghost values in the post-collision grid stay fixed after setup.
   for (size_t i = 1; i < mesh->width - 1; i++) {
     for (size_t j = 1; j < mesh->height - 1; j++) {
       switch (*(lbm_cell_type_t_get_cell(mesh_type, i, j))) {
@@ -197,8 +198,7 @@ void collision(Mesh* mesh_out, const Mesh* mesh_in) {
   assert(mesh_in->width == mesh_out->width);
   assert(mesh_in->height == mesh_out->height);
 
-// Loop on all inner cells
-#pragma omp parallel for schedule(static)
+  #pragma omp parallel for schedule(static)
   for (size_t j = 1; j < mesh_in->height - 1; j++) {
     #pragma omp simd
     for (size_t i = 1; i < mesh_in->width - 1; i++) {
@@ -208,21 +208,17 @@ void collision(Mesh* mesh_out, const Mesh* mesh_in) {
 }
 
 void propagation(Mesh* mesh_out, const Mesh* mesh_in) {
-// Loop on all cells
-#pragma omp parallel for schedule(static)
-  for (size_t j = 1; j < mesh_out->height - 1; j++) {
-    #pragma omp simd
-    for (size_t i = 1; i < mesh_out->width - 1; i++) {
-      // For all direction
-      for (size_t k = 0; k < DIRECTIONS; k++) {
-        // Compute destination point
-        const size_t ii = i + direction_matrix[k][0];
-        const size_t jj = j + direction_matrix[k][1];
-        // Propagate to neighboor nodes
-        if ((ii >= 0 && ii < mesh_out->width) && (jj >= 0 && jj < mesh_out->height)) {
-          Mesh_get_cell(mesh_out, ii, jj, k) = Mesh_get_cell_const(mesh_in, i, j, k);
-        }
-      }
+  // Pull from the post-collision grid, including received and physical ghosts.
+  // Each thread owns complete destination rows, including the last interior cell.
+  const int nx = mesh_out->width - 2;
+  const int ny = mesh_out->height - 2;
+  #pragma omp parallel for schedule(static)
+  for (int y = 1; y <= ny; ++y) {
+    for (int k = 0; k < DIRECTIONS; ++k) {
+      const int dx = static_cast<int>(direction_matrix[k][0]);
+      const int dy = static_cast<int>(direction_matrix[k][1]);
+      const double* from = &Mesh_get_cell_const(mesh_in, 1 - dx, y - dy, k);
+      std::copy_n(from, nx, &Mesh_get_cell(mesh_out, 1, y, k));
     }
   }
 }

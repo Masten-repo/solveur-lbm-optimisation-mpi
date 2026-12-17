@@ -11,6 +11,7 @@ void Mesh_init(Mesh* mesh, uint32_t width, uint32_t height) {
 
   // Allocate memory for cells
   mesh->cells = static_cast<double*>(malloc(width * height * DIRECTIONS * sizeof(double)));
+  if (!mesh->cells) fatal("Cannot allocate mesh");
 }
 
 void Mesh_release(Mesh* mesh) {
@@ -25,7 +26,7 @@ void lbm_mesh_type_t_init(lbm_mesh_type_t* meshtype, uint32_t width, uint32_t he
   meshtype->height = height;
 
   // Allocate memory for cells
-  meshtype->types = static_cast<lbm_cell_type_t*>(malloc((width + 2) * height * sizeof(lbm_cell_type_t)));
+  meshtype->types = static_cast<lbm_cell_type_t*>(malloc(width * height * sizeof(lbm_cell_type_t)));
   if (meshtype->types == NULL) {
     perror("malloc");
     abort();

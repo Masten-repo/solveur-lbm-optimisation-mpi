@@ -3,10 +3,9 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <cmath>
 
 lbm_config_t lbm_gbl_config;
-
-static const char* default_output_filename = "results.raw";
 
 void setup_default_values(void) {
   // Simulation parameters
@@ -21,7 +20,7 @@ void setup_default_values(void) {
   lbm_gbl_config.reynolds            = 95;
   lbm_gbl_config.inflow_max_velocity = 0.15;
   // Result output file
-  lbm_gbl_config.output_filename = default_output_filename;
+  lbm_gbl_config.output_filename = nullptr;
   lbm_gbl_config.write_interval  = 50;
 }
 
@@ -57,13 +56,25 @@ void load_config(const char* filename) {
     if (buffer[0] == '#') {
       // Comment, nothing to do
     } else if (sscanf(buffer, "iterations = %d\n", &intValue) == 1) {
+      if (intValue < 1) {
+        fprintf(stderr, "Invalid iterations at line %d.\n", line);
+        exit(EXIT_FAILURE);
+      }
       lbm_gbl_config.iterations = intValue;
     } else if (sscanf(buffer, "width = %d\n", &intValue) == 1) {
+      if (intValue < 1) {
+        fprintf(stderr, "Invalid width at line %d.\n", line);
+        exit(EXIT_FAILURE);
+      }
       lbm_gbl_config.width = intValue;
       if (lbm_gbl_config.obstacle_x == 0.0) {
         lbm_gbl_config.obstacle_x = (lbm_gbl_config.width / 5.0 + 1.0);
       }
     } else if (sscanf(buffer, "height = %d\n", &intValue) == 1) {
+      if (intValue < 2) {
+        fprintf(stderr, "Invalid height at line %d.\n", line);
+        exit(EXIT_FAILURE);
+      }
       lbm_gbl_config.height = intValue;
       if (lbm_gbl_config.obstacle_y == 0.0) {
         lbm_gbl_config.obstacle_y = (lbm_gbl_config.height / 2.0 + 3.0);
@@ -90,8 +101,13 @@ void load_config(const char* filename) {
     } else if (sscanf(buffer, "relax_parameter = %lf\n", &doubleValue) == 1) {
       lbm_gbl_config.relax_parameter = doubleValue;
     } else if (sscanf(buffer, "write_interval = %d\n", &intValue) == 1) {
+      if (intValue < 1) {
+        fprintf(stderr, "Invalid write_interval at line %d.\n", line);
+        exit(EXIT_FAILURE);
+      }
       lbm_gbl_config.write_interval = intValue;
-    } else if (sscanf(buffer, "output_filename = %s\n", buffer2) == 1) {
+    } else if (sscanf(buffer, "output_filename = %1023s\n", buffer2) == 1) {
+      config_cleanup();
       lbm_gbl_config.output_filename = strdup(buffer2);
     } else {
       fprintf(stderr, "Invalid config option line %d: %s\n", line, buffer);
@@ -105,11 +121,18 @@ void load_config(const char* filename) {
     abort();
   }
 
+  fclose(fp);
+  if (!std::isfinite(REYNOLDS) || REYNOLDS <= 0 || !std::isfinite(OBSTACLE_R) || OBSTACLE_R <= 0 ||
+      !std::isfinite(INFLOW_MAX_VELOCITY) || !std::isfinite(OBSTACLE_X) || !std::isfinite(OBSTACLE_Y)) {
+    fprintf(stderr, "Invalid physical parameters.\n");
+    exit(EXIT_FAILURE);
+  }
   update_derived_parameter();
 }
 
 void config_cleanup(void) {
   free((void*)lbm_gbl_config.output_filename);
+  lbm_gbl_config.output_filename = nullptr;
 }
 
 void print_config(void) {
@@ -151,7 +174,7 @@ void print_config(void) {
     "INFLOW MAX VELOCITY:",
     lbm_gbl_config.inflow_max_velocity,
     "OUTPUT FILENAME:",
-    lbm_gbl_config.output_filename,
+    RESULT_FILENAME ? RESULT_FILENAME : "(disabled)",
     "WRITE INTERVAL:",
     lbm_gbl_config.write_interval,
     "KINETIC VISCOSITY:",
