@@ -8,7 +8,7 @@ Projet de M1 CHPS en binôme, UVSQ – Université Paris-Saclay. Reprise locale 
 
 Il faut CMake 3.25 ou plus récent, un compilateur C++17 avec OpenMP, MPI et Python 3.10 ou plus récent. Les commandes ci-dessous utilisent Open MPI et Python avec NumPy, psutil, tqdm et rich. Sur l’ASUS, les quatre modules sont disponibles avec `/usr/bin/python3`. Dans un nouvel environnement Python, ils peuvent être installés avec `python3 -m pip install numpy psutil rich tqdm`.
 
-Pour cloner une révision contenant ces outils sans dépendre de l’hébergement Git LFS du fork, préfixer la commande de clonage par `GIT_LFS_SKIP_SMUDGE=1`. Le téléchargement explicite ci-dessous contacte le dépôt du cours. Les tests rapides fonctionnent hors ligne.
+La version corrigée se clone sans téléchargement Git LFS. Les tests rapides fonctionnent hors ligne. Seule la comparaison complète demande le fichier de référence du cours, récupérable à la demande avec `script/reference.py`.
 
 ```bash
 cmake -S . -B build -DPython3_EXECUTABLE="$(command -v python3)"

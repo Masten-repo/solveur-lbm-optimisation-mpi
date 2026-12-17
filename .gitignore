@@ -7,5 +7,6 @@ compile_commands.json
 *.raw
 *.gif
 *.png
-!ref_*
+!ref_output.gif
+!rapport/*.png
 profiling/data
