@@ -1,5 +1,7 @@
 # Validation et débit du 17 décembre 2026
 
+[Rapport de décembre](../rapport/fiche.pdf) · [Données des figures](../rapport/README.md) · [Retour au projet](../README.md)
+
 **Décision.** Pour le cas du cours sur cet ASUS, garder 8 rangs MPI × 1 thread comme point de comparaison et 4 rangs × 2 threads comme variante hybride. Les deux placements gagnent des blocs. La première série ne permet pas de désigner un vainqueur systématique.
 
 ## Machine et protocole
@@ -16,6 +18,12 @@ La révision locale `e438554` utilise le solveur de `e0d2bab`. La comparaison po
 - **Après correction**, un calcul de 20 000 pas pour chacun des trois placements, à raison d’une sortie tous les 50 pas, donne 401 contrôles réussis sur 401 par placement, état initial inclus. Les écarts absolus maximaux sur toutes les cellules et toutes les sorties valent 0 en densité et 1,49 × 10⁻⁸ en norme de vitesse. Aucun écart ne dépasse 2⁻²³. Ces valeurs sont des maxima sur les champs, sans répétition chronométrique. [Empreintes et écarts](validation.csv)
 - **Entre placements**, les 401 paires de champs sont identiques bit à bit une fois remises en ordre global. L’en-tête et le découpage des fichiers dépendent du nombre de bandes en y. Le fichier `build/validation/4.2/results.raw` conserve les champs communs. La reconstruction des deux autres ordres a été vérifiée par SHA-256 avant de dédupliquer les sorties. Dans `validation.zip`, chaque sous-dossier porte le nom `rangs.threads` et contient les écarts par image, les journaux et l’empreinte brute.
 - **Test D2Q9 indépendant** sur 12 × 10 cellules réparties en 2 × 2 tuiles avec deux threads par rang. Un motif déterministe permet de vérifier chaque provenance après un échange et une propagation. Les 1 080 valeurs sont correctes lors du contrôle. Ce test isole les transferts, y compris les diagonales. Il ne valide pas à lui seul la collision ou le modèle de paroi.
+
+## Du défaut d’entrée au sillage corrigé
+
+Sur l’ASUS, le [décompte par colonne](entree.csv) au pas 50 de l’ancien calcul 1 × 1 situe les 5 614 cellules hors tolérance entre x = 1 et x = 36. La première colonne du cylindre est en x = 88. La [figure de diagnostic](../rapport/diagnostic.svg) compare les 21 images de cette exécution au contrôle court de la version corrigée en 1 × 1, conservé dans `mesures.zip` sous `controle-soa-1-1.csv`.
+
+Les [trois cartes du sillage](sillage.npz) et les [401 relevés par sonde](sondes.csv) viennent d’un seul calcul corrigé en 4 × 2, sur 800 × 160 cellules. Entre les pas 12 000 et 20 000, la différence de norme de vitesse entre (180, 100) et (180, 60) change douze fois de signe. Elle varie de −0,1227 à +0,1229 en unités du réseau. Ce sont les extrêmes temporels d’une série échantillonnée tous les 50 pas. Les [instructions d’extraction](../rapport/README.md) précisent les empreintes des fichiers bruts.
 
 ## Comparaison à travail fixé
 

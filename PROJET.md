@@ -1,7 +1,13 @@
-# Reprise LBM · 17 décembre 2026
+# Point de reprise LBM · 17 décembre 2026
 
-Le travail local se trouve dans `~/solveur-lbm-optimisation-mpi`, branche `reprise/validation-mpi` issue de `c3af033`. Le clone du binôme `~/TOP-26-M1-CHPS` conserve des modifications locales antérieures. Le rapport historique reste disponible. Aucune publication GitHub effectuée lors de cette reprise.
+Le projet reste centré sur le sillage de von Kármán du [cours CHP203-TOP](https://dssgabriel.github.io/CHP203-TOP/project/). La branche locale `reprise/validation-mpi` du dépôt `solveur-lbm-optimisation-mpi` part de `c3af033`. Le clone de travail du binôme est distinct et conserve ses modifications antérieures.
 
-**Étape terminée.** Le [cas TOP-26](config-reference.txt) passe le contrôle des 401 sorties du professeur et la comparaison des champs sur trois configurations. Les tests de transport couvrent les coins et les neuf directions. Les débits corrigés utilisent le travail global et la durée du rang le plus lent. Lire les [preuves et limites](resultats/README.md) et le [protocole](README.md) avant de poursuivre. Ne pas reprendre le ×18 de l’ancien rapport.
+## État de la reprise
 
-**Prochaine question scientifique.** La référence numérique du cours est reproduite. Pour étudier la fidélité physique, caractériser dans un cas séparé le profil de Poiseuille sans obstacle, les flux d’entrée et de sortie et le rebond aux parois. Conserver le mode compatible avec le fichier du professeur. Pour une nouvelle optimisation, profiler la collision et les échanges à 8 × 1 et 4 × 2, puis modifier un seul facteur à la fois. Toute variante doit d’abord repasser les tests numériques. Les résultats actuels ne permettent pas d’attribuer l’écart de débit à la DRAM ou au placement NUMA.
+- Le [cas TOP-26](config-reference.txt) passe les 401 contrôles du cours pour chacun des trois calculs complets. Les tests de transport couvrent les coins et les neuf directions. Les débits corrigés utilisent le travail global et la durée du rang le plus lent. Le [bilan des essais](resultats/README.md) distingue les deux références de performance.
+- Le [rapport Typst de décembre](rapport/fiche.pdf) et le [README](README.md) présentent les résultats corrigés. Le [guide du rapport](rapport/README.md) relie les six figures à leurs données. Le [PDF d’avril](RAPPORT_TOP.pdf) reste un document historique du binôme. Le facteur ×18 y est obsolète.
+- Le clonage de cette branche ne dépend plus de la récupération de `ref_results.raw` par Git LFS. Le fichier du cours reste sur l’ASUS. Le script `script/reference.py` permet de le récupérer et de le vérifier ailleurs. Les tests rapides et la génération des figures fonctionnent hors ligne avec les dépendances installées.
+
+## Prochaine étape
+
+Relire ensemble le PDF et le README. Aucune publication GitHub n’a été effectuée pendant cette reprise. Après accord de Masten, intégrer la branche corrigée au dépôt existant en préservant l’URL, l’historique et l’attribution du travail en binôme. Vérifier à ce moment l’état de la branche distante et le rendu des liens. Conserver le cas et les paramètres du cours pour toute comparaison ultérieure.
