@@ -1,0 +1,40 @@
+# Validation et débit du 17 décembre 2026
+
+**Décision.** Pour le cas du cours sur cet ASUS, garder 8 rangs MPI × 1 thread comme point de comparaison et 4 rangs × 2 threads comme variante hybride. Les deux placements gagnent des blocs. La première série ne permet pas de désigner un vainqueur systématique.
+
+## Machine et protocole
+
+ASUS sur secteur, profil performance, Ryzen 7 7735HS, 8 cœurs physiques et 16 processeurs logiques, Linux Mint 22.2, noyau 6.14.0-29-generic. GCC 13.3, C++17, `-O3 -march=native -fopenmp`, Open MPI 4.1.6. Population en double précision, densité et norme de la vitesse sauvegardées en simple précision. Les deux séries utilisent 800 × 160 cellules, Re = 96, rayon 12 et vitesse d’entrée maximale 0,16.
+
+L’[archive de validation](validation.zip) contient les contrôles numériques, le journal CTest et les paramètres de compilation. L’[archive des mesures](mesures.zip) contient les commandes de lancement, les placements, les versions, les paramètres, les cinq contrôles préalables, les 25 journaux chronométrés et le fichier de résultats. Les fichiers bruts volumineux restent sur l’ASUS.
+
+## Équivalence avec le code du cours
+
+La révision locale `e438554` utilise le solveur de `e0d2bab`. La comparaison porte sur la [référence TOP-26](https://github.com/dssgabriel/TOP-26/tree/14e72da37c895e63148754b36c3c5e7f7dcc0072/project), dont l’empreinte est contrôlée par [reference.py](../script/reference.py). Les fichiers du vérificateur de la révision `aefd439` ont les mêmes empreintes Git que ceux du cours. Les contrôles ont été exécutés avec ce vérificateur d’origine puis avec le vérificateur local, qui rejette aussi les séries incomplètes.
+
+- **Avant correction**, sur `c3af033`, à un rang et un thread, une exécution de 1 000 pas donne 18 échecs de checksum sur 21 images, avec les 21 premières images du cours comme référence. Le premier écart de champ dépasse la tolérance dès le pas 50. Le checksum ne détecte une différence qu’au pas 150. Voir `avant.csv` et `avant.log` dans l’archive.
+- **Après correction**, un calcul de 20 000 pas pour chacun des trois placements, à raison d’une sortie tous les 50 pas, donne 401 contrôles réussis sur 401 par placement, état initial inclus. Les écarts absolus maximaux sur toutes les cellules et toutes les sorties valent 0 en densité et 1,49 × 10⁻⁸ en norme de vitesse. Aucun écart ne dépasse 2⁻²³. Ces valeurs sont des maxima sur les champs, sans répétition chronométrique. [Empreintes et écarts](validation.csv)
+- **Entre placements**, les 401 paires de champs sont identiques bit à bit une fois remises en ordre global. L’en-tête et le découpage des fichiers dépendent du nombre de bandes en y. Le fichier `build/validation/4.2/results.raw` conserve les champs communs. La reconstruction des deux autres ordres a été vérifiée par SHA-256 avant de dédupliquer les sorties. Dans `validation.zip`, chaque sous-dossier porte le nom `rangs.threads` et contient les écarts par image, les journaux et l’empreinte brute.
+- **Test D2Q9 indépendant** sur 12 × 10 cellules réparties en 2 × 2 tuiles avec deux threads par rang. Un motif déterministe permet de vérifier chaque provenance après un échange et une propagation. Les 1 080 valeurs sont correctes lors du contrôle. Ce test isole les transferts, y compris les diagonales. Il ne valide pas à lui seul la collision ou le modèle de paroi.
+
+## Comparaison à travail fixé
+
+Chaque exécutable a d’abord effectué un calcul de contrôle de 1 000 pas avec 21 sorties confrontées à la référence. Ensuite, cinq blocs ont fait tourner l’ordre des cinq configurations. Chaque essai démarre un nouveau processus, initialise le domaine et écrit l’état initial avant le chronomètre. L’intervalle d’écriture est de 1 001 pas pour 1 000 pas mesurés. Les communications, le traitement des cellules particulières, les collisions et la propagation sont inclus. Aucune sortie périodique ni ligne de progression dans la fenêtre. Aucun pas de chauffe supplémentaire dans chaque lancement.
+
+Le temps est le maximum des durées locales. Le débit est égal à 128 millions de mises à jour divisés par ce temps. Les commandes fixent un thread OpenMP par cœur avec `OMP_PLACES=cores`, `OMP_PROC_BIND=close` et `OMP_DYNAMIC=false`. Les fichiers `affinite-*.log` proviennent de contrôles séparés de dix pas après la série. La série principale conserve les placements rapportés par MPI.
+
+| Version | MPI × threads | Temps en s | Débit en MLUPS | Rapport à SoA 1 × 1 |
+|---|---:|---:|---:|---:|
+| AoS du cours, délai retiré | 1 × 1 | 11,039 [10,930–11,328] | 11,595 [11,299–11,710] | — |
+| SoA corrigée | 1 × 1 | 8,136 [8,119–8,143] | 15,733 [15,719–15,766] | 1 |
+| SoA corrigée | 1 × 8 | 1,456 [1,424–1,527] | 87,887 [83,818–89,916] | 5,589 [5,332–5,715] |
+| SoA corrigée | 4 × 2 | 1,285 [1,230–1,393] | 99,617 [91,912–104,085] | 6,335 [5,840–6,616] |
+| SoA corrigée | 8 × 1 | 1,255 [1,245–1,320] | 101,959 [96,951–102,850] | 6,478 [6,168–6,523] |
+
+Médiane et [minimum–maximum] sur cinq essais par ligne. Les rapports sont calculés bloc par bloc avant de prendre la médiane. Le 8 × 1 gagne trois des cinq blocs. L’écart relatif au 4 × 2 est de +2,02 % en médiane, entre −4,06 % et +10,93 %. [Les 25 essais](essais.csv)
+
+**Deux références distinctes.** À un cœur, la nouvelle version obtient ×1,358 [1,344–1,392] face à l’ancienne AoS `aefd439` sans délai artificiel. Le rapport total entre le 8 × 1 corrigé et cette AoS à un cœur vaut ×8,758 [8,377–8,994]. Il cumule changements de code et parallélisme. Le gain de parallélisme du seul solveur corrigé vaut ×6,478. Aucune de ces comparaisons n’isole l’effet du seul changement de disposition mémoire. Le ×18 du rapport historique ne peut pas être récupéré en divisant simplement par huit, puisque le calcul parallèle d’alors divergeait de la référence.
+
+## Reproduction
+
+Depuis la racine du dépôt, après la compilation et le téléchargement décrits dans le [README](../README.md), recalculer la synthèse avec `python3 script/bilan.py resultats/essais.csv`. Les journaux d’origine résident dans `build/mesures-20261217-230545/`. Pour refaire la campagne sur cet ASUS branché en profil performance, lancer `python3 script/mesurer.py`. Il faut disposer de la révision `aefd439` dans l’historique Git. Le script extrait l’ancien code dans un nouveau dossier, supprime l’affichage par pas et imprime la durée mesurée avec neuf décimales. Le calcul de référence AoS reste limité à un rang.
