@@ -180,21 +180,12 @@ class GIFGenerator:
         ref_info = self.get_file_info(reference)
         inp_info = self.get_file_info(input_file)
 
-        if ref_info.get("width") != inp_info.get("width"):
-            print(
-                f"warning: simulations have different width (base is {ref_info.get('width')} and provided simulation is {inp_info.get('width')})."
-            )
-        if ref_info.get("height") != inp_info.get("height"):
-            print(
-                f"warning: simulations have different height (base is {ref_info.get('height')} and provided simulation is {inp_info.get('height')})."
-            )
-        if ref_info.get("frames") != inp_info.get("frames"):
-            print(
-                f"warning: simulations have different frames (base is {ref_info.get('frames')} and provided simulation is {inp_info.get('frames')})."
-            )
-
-        ref_frames = min(ref_info.get("frames", 0), inp_info.get("frames", 0))
-        frames = range(ref_frames)
+        # A common prefix is not a successful full validation.
+        for key in ("width", "height", "frames"):
+            if ref_info.get(key, 0) <= 0 or ref_info[key] != inp_info.get(key):
+                print(f"failure: {key}: {ref_info.get(key)} != {inp_info.get(key)} or invalid")
+                return 1
+        frames = range(ref_info["frames"])
 
         ref_checksums = self.fetch_checksums_parallel(reference, frames)
         inp_checksums = self.fetch_checksums_parallel(input_file, frames)

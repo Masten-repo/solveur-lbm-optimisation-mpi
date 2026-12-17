@@ -8,6 +8,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <climits>
 #include <cstring>
 
 typedef enum lbm_output_format_e {
@@ -18,7 +19,7 @@ typedef enum lbm_output_format_e {
 
 void fatal(const char* message) {
   fprintf(stderr, "\033[1;31mfatal:\033[0m %s\n", message);
-  abort();
+  exit(EXIT_FAILURE);
 }
 
 void open_data_file(lbm_data_file_t* file, const char* fname) {
@@ -28,14 +29,14 @@ void open_data_file(lbm_data_file_t* file, const char* fname) {
   file->fp = fopen(fname, "rb");
   if (file->fp == NULL) {
     perror(fname);
-    abort();
+    exit(EXIT_FAILURE);
   }
 
   // Read header
   if (!fread(&file->header, sizeof(file->header), 1, file->fp)) {
     if (ferror(file->fp)) {
       perror("fread");
-      abort();
+      exit(EXIT_FAILURE);
     }
     if (feof(file->fp)) {
       fatal("file is empty");
@@ -46,10 +47,15 @@ void open_data_file(lbm_data_file_t* file, const char* fname) {
   if (file->header.magick != RESULT_MAGICK)
     fatal("invalid file format");
 
+  const auto& h = file->header;
+  const uint64_t count = uint64_t(h.mesh_width) * h.mesh_height;
+  if (!count || !h.lines || h.mesh_height % h.lines || count > SIZE_MAX / sizeof(lbm_file_entry_t))
+    fatal("invalid mesh dimensions");
   // Allocate memory
   file->entries = static_cast<lbm_file_entry_t*>(
-    malloc(file->header.mesh_height * file->header.mesh_width * sizeof(lbm_file_entry_t))
+    malloc(count * sizeof(lbm_file_entry_t))
   );
+  if (!file->entries) fatal("cannot allocate a frame");
 }
 
 void close_data_file(lbm_data_file_t* file) {
@@ -122,7 +128,10 @@ void do_checksum(lbm_data_file_t* file) {
 int get_frame_count(lbm_data_file_t* file) {
   struct stat info;
   if (fstat(fileno(file->fp), &info) == 0) {
-    return info.st_size / (file->header.mesh_width * file->header.mesh_height * sizeof(lbm_file_entry_t));
+    const size_t bytes = info.st_size - sizeof(file->header);
+    const size_t frame = size_t(file->header.mesh_width) * file->header.mesh_height * sizeof(lbm_file_entry_t);
+    if (!bytes || bytes % frame || bytes / frame > INT_MAX) fatal("invalid or truncated frames");
+    return static_cast<int>(bytes / frame);
   } else {
     return 0;
   }
@@ -153,11 +162,14 @@ void print_data(lbm_data_file_t* file, lbm_output_format_t format, int frame) {
   assert(frame >= 0);
 
   // Seek to frame
+  if (frame < 0 || frame >= get_frame_count(file)) fatal("frame out of range");
   if (seek_to_frame(file, frame) == false)
     fatal("failed to seek to the requested frame.");
   // Read
   if (read_next_frame(file))
     print_current_frame(file, format);
+  else
+    fatal("unexpected end of file");
 }
 
 int main(int argc, char* argv[]) {
@@ -169,7 +181,7 @@ int main(int argc, char* argv[]) {
   // Arg error
   if (argc != 4) {
     fprintf(stderr, "Usage: %s --<gnuplot|octave|checksum|info> <file.raw> <frame_id>\n", argv[0]);
-    abort();
+    exit(EXIT_FAILURE);
   }
 
   open_data_file(&file, argv[2]);
