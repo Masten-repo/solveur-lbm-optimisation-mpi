@@ -10,11 +10,12 @@ Les pages indiquées sont celles imprimées au bas du document.
 
 | Pages | Question |
 |---|---|
-| 2–3 | Comment le modèle D2Q9 représente-t-il l’écoulement et que montrent les deux sondes dans le sillage ? |
-| 4–5 | Où l’ancienne version diverge-t-elle et comment vérifier les faces, les coins et les 401 sorties ? |
-| 6–7 | Quel travail compte-t-on dans le débit et quelle part du gain mesure le parallélisme ? |
-| 8 | Le placement 8 × 1 est-il toujours plus rapide que le 4 × 2 ? |
-| 9 | Où trouver les mesures, les révisions et les références ? |
+| 2 | Que retenir de la validation et des mesures sur CPU ? |
+| 3–4 | Comment le modèle D2Q9 représente-t-il l’écoulement et que montrent les deux sondes dans le sillage ? |
+| 5–6 | Où l’ancienne version diverge-t-elle et comment vérifier les faces, les coins et les 401 sorties ? |
+| 7–8 | Quel travail compte-t-on dans le débit et quelle part du gain mesure le parallélisme ? |
+| 9 | Le placement 8 × 1 est-il toujours plus rapide que le 4 × 2 ? |
+| 10 | Où trouver les mesures, les révisions et les références ? |
 
 ## Recompiler le PDF
 
@@ -45,7 +46,7 @@ build/venv-rapport/bin/python -c 'import typst; typst.compile("rapport/fiche.typ
 | [Directions et halos](halos.svg) | [Test D2Q9](../tests/test_halos.cpp) | La population de direction 7 rejoint le rang 0 depuis le rang 3 en passant par le rang 2. Chaque tuile possède un seul voisin diagonal. |
 | [Débits](debit-ryzen.svg) et [écarts par bloc](blocs.svg) | [essais.csv](../resultats/essais.csv) et [mesures.zip](../resultats/mesures.zip) | 128 millions de mises à jour divisés par la durée maximale des rangs en secondes. Les gains sont calculés dans chaque bloc. |
 
-Pour relire la démonstration de la page 4, les [sommes et écarts par image](../resultats/propagation.csv) permettent de comparer la version initiale, la copie dont on a changé uniquement la propagation et le solveur corrigé. Le [contrôle du 18 décembre](../resultats/README.md#contrôle-de-la-propagation-du-18-décembre) est indépendant des chronométrages.
+Pour relire la démonstration de la page 5, les [sommes et écarts par image](../resultats/propagation.csv) permettent de comparer la version initiale, la copie dont on a changé uniquement la propagation et le solveur corrigé. Le [contrôle du 18 décembre](../resultats/README.md#contrôle-de-la-propagation-du-18-décembre) est indépendant des chronométrages.
 
 ## Reconstituer les extraits à partir des fichiers bruts
 
