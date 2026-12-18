@@ -1,8 +1,8 @@
 #set document(
   title: "Sillage de von Kármán par la méthode de Boltzmann sur réseau",
   author: "Masten OUNNAS",
-  description: "Validation du solveur D2Q9 et performances sur CPU avec MPI et OpenMP.",
-  keywords: ("LBM", "Kármán", "D2Q9", "MPI", "OpenMP"),
+  description: "Sillage de von Kármán à Re = 96 sur 800 × 160 cellules. Comparaison des 401 sorties du solveur D2Q9 à la référence TOP-26 et mesures MPI/OpenMP sur AMD Ryzen 7 7735HS.",
+  keywords: ("Boltzmann sur réseau", "LBM", "von Kármán", "D2Q9", "MPI", "OpenMP", "CHP203-TOP", "Ryzen 7 7735HS"),
 )
 #set page(paper: "a4", margin: (x: 20mm, top: 19mm, bottom: 21mm))
 #set text(font: ("New Computer Modern", "Libertinus Serif"), size: 11pt, lang: "fr")

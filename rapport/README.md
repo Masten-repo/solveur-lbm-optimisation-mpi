@@ -1,8 +1,12 @@
-# Rapport du solveur LBM
+# Sillage de von Kármán · Rapport de validation et de performance
 
-[Lire le PDF](fiche.pdf) · [Ouvrir le source Typst](fiche.typ) · [Revenir au projet](../README.md)
+**[Lire le rapport scientifique (PDF, 11 pages)](fiche.pdf)** · [Source Typst](fiche.typ) · [Données des expériences](../resultats/) · [Retour au dépôt](../README.md)
 
-Le document présente la reprise individuelle de décembre 2026 du projet CHP203-TOP. Il reprend la mise en page Typst du rapport Maxwell, avec le cadre universitaire du projet de M1. Le [rapport initial du binôme](../RAPPORT_TOP.pdf) est conservé séparément.
+Le rapport de décembre 2026 explique comment vérifier qu’une simulation parallèle reproduit le calcul du cours, puis mesurer son accélération sur huit cœurs. Il suit le sillage d’un cylindre sur une grille de 800 × 160 cellules à Re = 96.
+
+Pour vérifier un résultat, partir de la figure, retrouver le fichier associé dans le [tableau des sources](#origine-des-figures), puis suivre le [protocole de mesure](../resultats/README.md). Pour modifier le texte ou les équations, ouvrir [fiche.typ](fiche.typ). Les références bibliographiques se trouvent dans [references.bib](references.bib).
+
+Masten OUNNAS a rédigé cette étude à partir du projet de M1 réalisé avec Prince-Marcel MASSAMBA. Le [rapport du binôme d’avril 2026](../RAPPORT_TOP.pdf) conserve les conclusions d’origine. Les résultats corrigés figurent dans le PDF de décembre.
 
 ## Parcours de lecture
 
