@@ -42,8 +42,10 @@ build/venv-rapport/bin/python -c 'import typst; typst.compile("rapport/fiche.typ
 | [Couverture](karman.png) et [cartes](sillage.png) | [sillage.npz](../resultats/sillage.npz) | Norme de la vitesse aux pas 4 000, 12 000 et 20 000. Échelle commune de 0 à 0,20 en unités du réseau. Le disque blanc est une annotation. |
 | [Sondes](sondes.svg) | [sondes.csv](../resultats/sondes.csv) | Deux valeurs de la norme aux coordonnées (180, 60) et (180, 100), pour les 401 images du calcul 4 × 2. |
 | [Diagnostic](diagnostic.svg) | [entree.csv](../resultats/entree.csv), `avant.csv` dans [validation.zip](../resultats/validation.zip) et `controle-soa-1-1.csv` dans [mesures.zip](../resultats/mesures.zip) | Nombre de cellules dont au moins un champ dépasse 2⁻²³ d’écart absolu. Un calcul par version, à un rang et un thread. |
-| [Directions et halos](halos.svg) | [Test D2Q9](../tests/test_halos.cpp) | Schéma de principe d’une des quatre tuiles intérieures de 6 × 5 cellules. |
+| [Directions et halos](halos.svg) | [Test D2Q9](../tests/test_halos.cpp) | La population de direction 7 rejoint le rang 0 depuis le rang 3 en passant par le rang 2. Chaque tuile possède un seul voisin diagonal. |
 | [Débits](debit-ryzen.svg) et [écarts par bloc](blocs.svg) | [essais.csv](../resultats/essais.csv) et [mesures.zip](../resultats/mesures.zip) | 128 millions de mises à jour divisés par la durée maximale des rangs en secondes. Les gains sont calculés dans chaque bloc. |
+
+Pour relire la démonstration de la page 4, les [sommes et écarts par image](../resultats/propagation.csv) permettent de comparer la version initiale, la copie dont on a changé uniquement la propagation et le solveur corrigé. Le [contrôle du 18 décembre](../resultats/README.md#contrôle-de-la-propagation-du-18-décembre) est indépendant des chronométrages.
 
 ## Reconstituer les extraits à partir des fichiers bruts
 

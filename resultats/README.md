@@ -1,4 +1,4 @@
-# Validation et débit du 17 décembre 2026
+# Validation et débit des 17 et 18 décembre 2026
 
 [Rapport de décembre](../rapport/fiche.pdf) · [Données des figures](../rapport/README.md) · [Retour au projet](../README.md)
 
@@ -25,6 +25,20 @@ Sur l’ASUS, le [décompte par colonne](entree.csv) au pas 50 de l’ancien cal
 
 Les [trois cartes du sillage](sillage.npz) et les [401 relevés par sonde](sondes.csv) viennent d’un seul calcul corrigé en 4 × 2, sur 800 × 160 cellules. Entre les pas 12 000 et 20 000, la différence de norme de vitesse entre (180, 100) et (180, 60) change douze fois de signe. Elle varie de −0,1227 à +0,1229 en unités du réseau. Ce sont les extrêmes temporels d’une série échantillonnée tous les 50 pas. Les [instructions d’extraction](../rapport/README.md) précisent les empreintes des fichiers bruts.
 
+## Contrôle de la propagation du 18 décembre
+
+Sur l’ASUS Ryzen 7 7735HS, le [script de contrôle](../script/controle_propagation.py) extrait les sources dans un répertoire temporaire sous `build/`. Il lance le cas du cours sur 800 × 160 cellules pendant 1 000 pas, avec un rang et un thread. Il compare les 21 images, état initial compris, aux 21 premières images du fichier de référence. Deux exécutions par version ont donné des fichiers identiques d’une exécution à l’autre. Ce contrôle n’entre pas dans la série des 25 mesures de performance du 17 décembre.
+
+| Version | Checksums en échec | Images hors tolérance | Cellules hors tolérance au pas 1 000 |
+|---|---:|---:|---:|
+| `c3af033` initiale | 18 sur 21 | 20 sur 21 | 98 898 |
+| `c3af033` avec la seule propagation de `e0d2bab` | 0 sur 21 | 0 sur 21 | 0 |
+| `e0d2bab` corrigée | 0 sur 21 | 0 sur 21 | 0 |
+
+Au pas 50, les sommes des valeurs de densité et de norme de vitesse valent environ 128 937,308 pour le fichier du cours et 128 937,245 pour l’ancien code. Les deux produisent `1F7A9 - 128937`. Le contrôle complémentaire détecte déjà 5 614 cellules hors tolérance. L’ancien solveur n’utilisait pas les populations issues des cellules fantômes. Le remplacement de sa seule fonction `propagation` suffit à reproduire le fichier du solveur corrigé sur ce test à un rang. L’écart maximal à la référence du cours sur ces 21 sorties reste de 7,28 × 10⁻¹² en norme de vitesse et de 0 en densité, en unités du réseau.
+
+[Comparaison par image](propagation.csv) · [Journaux, empreintes et différence de code](propagation.zip). La colonne `somme` reproduit l’accumulation de `top.display` avant affichage. La colonne `checksum` enregistre le texte réellement comparé. Les contrôles bruts du 18 décembre sont dans `build/propagation-vmxgvx2t/` et `build/propagation-kg4a5luv/` sur l’ASUS. Pour rejouer une série, utiliser `python3 script/controle_propagation.py` après récupération de la référence et avec les deux révisions dans l’historique Git.
+
 ## Comparaison à travail fixé
 
 Chaque exécutable a d’abord effectué un calcul de contrôle de 1 000 pas avec 21 sorties confrontées à la référence. Ensuite, cinq blocs ont fait tourner l’ordre des cinq configurations. Chaque essai démarre un nouveau processus, initialise le domaine et écrit l’état initial avant le chronomètre. L’intervalle d’écriture est de 1 001 pas pour 1 000 pas mesurés. Les communications, le traitement des cellules particulières, les collisions et la propagation sont inclus. Aucune sortie périodique ni ligne de progression dans la fenêtre. Aucun pas de chauffe supplémentaire dans chaque lancement.
@@ -41,7 +55,7 @@ Le temps est le maximum des durées locales. Le débit est égal à 128 millions
 
 Médiane et [minimum–maximum] sur cinq essais par ligne. Les rapports sont calculés bloc par bloc avant de prendre la médiane. Le 8 × 1 gagne trois des cinq blocs. L’écart relatif au 4 × 2 est de +2,02 % en médiane, entre −4,06 % et +10,93 %. [Les 25 essais](essais.csv)
 
-**Deux références distinctes.** À un cœur, la nouvelle version obtient ×1,358 [1,344–1,392] face à l’ancienne AoS `aefd439` sans délai artificiel. Le rapport total entre le 8 × 1 corrigé et cette AoS à un cœur vaut ×8,758 [8,377–8,994]. Il cumule changements de code et parallélisme. Le gain de parallélisme du seul solveur corrigé vaut ×6,478. Aucune de ces comparaisons n’isole l’effet du seul changement de disposition mémoire. Le ×18 du rapport historique ne peut pas être récupéré en divisant simplement par huit, puisque le calcul parallèle d’alors divergeait de la référence.
+**Deux références distinctes.** À un cœur, la nouvelle version obtient ×1,358 [1,344–1,392] face à l’ancienne AoS `aefd439` sans délai artificiel. Le rapport total entre le 8 × 1 corrigé et cette AoS à un cœur vaut ×8,758 [8,377–8,994]. Il cumule changements de code et parallélisme. Le gain de parallélisme du seul solveur corrigé vaut ×6,478. Aucune de ces comparaisons n’isole l’effet du seul changement de disposition mémoire. Le compteur erroné et les écarts aux champs du cours invalident le ×18 du rapport historique. Le ×960 de sa conclusion incluait aussi le délai artificiel du code initial.
 
 ## Reproduction
 

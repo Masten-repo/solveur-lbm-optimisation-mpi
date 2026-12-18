@@ -25,17 +25,21 @@ Sur l’ASUS Ryzen 7 7735HS, **les 401 sorties passent le checksum du cours** po
 
 Chaque ligne résume cinq calculs de 1 000 pas sur la même grille, sans sortie périodique dans la boucle chronométrée. Chaque configuration a d’abord passé un contrôle sur les 21 premières images du cours. Le temps retenu est celui du rang le plus lent.
 
+Dans le bloc 3, la SoA prend 8,132742197 s sur un cœur et 1,255401022 s avec huit rangs MPI. Le quotient donne ×6,478, la médiane des cinq accélérations.
+
 ![Écart de débit du 8 × 1 face au 4 × 2. Les huit rangs gagnent les blocs 2, 3 et 5.](rapport/blocs.svg)
 
-Le 8 × 1 l’emporte dans trois blocs sur cinq. L’écart par rapport au 4 × 2 va de −4,06 % à +10,93 %, avec une médiane de +2,02 %. Les deux configurations restent intéressantes sur cette machine. [Débits individuels](rapport/debit-ryzen.svg) · [Protocole et dispersion](resultats/README.md)
+Face au 4 × 2, le 8 × 1 l’emporte dans trois blocs sur cinq. L’écart relatif de débit va de −4,06 % à +10,93 %, avec une médiane de +2,02 %. Les deux configurations restent intéressantes sur cette machine. [Débits individuels](rapport/debit-ryzen.svg) · [Protocole et dispersion](resultats/README.md)
 
 ## Ce qui a changé
 
-Le projet initial a été réalisé en M1 CHPS à l’UVSQ, Université Paris-Saclay, par Masten OUNNAS et Prince-Marcel MASSAMBA. Masten OUNNAS a repris le solveur en décembre 2026. Le [rapport du binôme](RAPPORT_TOP.pdf) reste disponible pour l’historique. **Le facteur ×18 de ce rapport est retiré.** La version évaluée à l’époque comptait plusieurs fois le travail global et échouait au contrôle numérique.
+Le projet initial a été réalisé en M1 CHPS à l’UVSQ, Université Paris-Saclay, par Masten OUNNAS et Prince-Marcel MASSAMBA. Masten OUNNAS a repris le solveur en décembre 2026. Le [rapport du binôme](RAPPORT_TOP.pdf) reste disponible pour l’historique. **Les facteurs ×18 et ×960 de sa conclusion sont retirés.** La révision `c3af033` comptait plusieurs fois le travail global et échouait au contrôle numérique. Le ×960 incluait en plus un délai artificiel dans le calcul de départ.
 
 ![Dans la version initiale, les erreurs au pas 50 se concentrent près de l’entrée. Le contrôle par cellule détecte les écarts avant le checksum.](rapport/diagnostic.svg)
 
-À un rang et un thread, l’ancienne version dépasse le seuil sur 5 614 cellules dès le pas 50. Elles sont toutes situées dans les 36 premières colonnes. Le checksum ne signale son premier échec qu’au pas 150. Après correction, aucune cellule ne dépasse le seuil sur les mêmes 21 images. [Journaux de validation](resultats/validation.zip)
+À un rang et un thread, le vérificateur affiche `1F7A9 - 128937` au pas 50 pour la référence et pour l’ancienne version. Pourtant, sur 5 614 cellules des 36 premières colonnes, l’écart absolu dépasse déjà 2⁻²³ en densité ou en norme de vitesse. Le checksum ne signale son premier échec qu’au pas 150. [Journaux de validation](resultats/validation.zip)
+
+**D’où venait l’erreur à un rang ?** En remplaçant seulement la fonction `propagation` dans une copie de l’ancien code, on retrouve exactement les 21 sorties du solveur corrigé. Les deux exécutions de chaque version donnent le même résultat. Les [comparaisons par image](resultats/propagation.csv) et le [protocole du contrôle](resultats/README.md#contrôle-de-la-propagation-du-18-décembre) permettent de le vérifier.
 
 - La [propagation](src/lbm/physics.cpp) lit les populations à leur position amont, y compris dans les cellules fantômes. L’[initialisation](src/lbm/initialization.cpp) place l’entrée dans le repère global.
 - Les [échanges MPI](src/lbm/communications.cpp) transmettent les neuf plans de populations par colonnes, puis par lignes complètes pour acheminer aussi les coins. Le [test de propagation](tests/test_halos.cpp) vérifie les 1 080 provenances sur une grille de 12 × 10 découpée en quatre tuiles.

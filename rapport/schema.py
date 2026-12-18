@@ -108,19 +108,40 @@ def halos():
             stencil.annotate("", (.93*x, .93*y), (.12*x, .12*y),
                              arrowprops=dict(arrowstyle="-|>", color=BLUE if i < 5 else RUST, lw=1.3))
         stencil.text(1.13*x, 1.13*y, str(i), ha="center", va="center", fontsize=9)
-    for i, ax in enumerate(axes[1:]):
-        ax.set_title(("Échange des colonnes", "Échange des lignes")[i])
-        ax.set(xlim=(0, 8), ylim=(0, 7), aspect="equal")
-        ax.set_axis_off()
-        for x in range(8):
-            for y in range(7):
-                column, row = x in (0, 7), y in (0, 6)
-                color = BLUE if column else "#e2eaed"
-                if row:
-                    color = (INK if column else RUST) if i else "white"
-                ax.add_patch(plt.Rectangle((x, y), 1, 1, fc=color, ec="white", lw=1))
-        ax.add_patch(plt.Rectangle((0, 0), 8, 7, fill=False, ec=INK, lw=.7))
-        ax.text(4, 3.5, "6 × 5", ha="center", va="center")
+    # Le test a deux tuiles dans chaque direction. Le rang 0 a un seul
+    # voisin diagonal. La valeur de (7, 6) passe par le halo du rang 2.
+    tiles, local = axes[1:]
+    tiles.set_title("Découpage 2 × 2")
+    tiles.set(xlim=(0, 12), ylim=(0, 10), aspect="equal")
+    tiles.set_axis_off()
+    for rank in range(4):
+        x, y = 6 * (rank % 2), 5 * (rank // 2)
+        tiles.add_patch(plt.Rectangle((x, y), 6, 5, fc="#e2eaed", ec="white", lw=2))
+        tiles.text(x + 3, y + 2.5, str(rank), ha="center", va="center", weight="bold")
+    for start, end, color in [((8.2, 7.5), (3.8, 7.5), BLUE), ((3, 6.7), (3, 3.3), RUST)]:
+        tiles.annotate("", end, start, arrowprops=dict(arrowstyle="-|>", color=color, lw=1.6))
+
+    local.set_title("Halo du rang 0")
+    local.set(xlim=(0, 8), ylim=(0, 7), aspect="equal")
+    local.set_axis_off()
+    for x in range(8):
+        for y in range(7):
+            color = "#e2eaed"
+            if x == 0 or y == 0:
+                color = "white"  # Bords physiques
+            elif (x, y) == (7, 6):
+                color = INK
+            elif x == 7:
+                color = BLUE
+            elif y == 6:
+                color = RUST
+            local.add_patch(plt.Rectangle((x, y), 1, 1, fc=color, ec="white", lw=1))
+    local.add_patch(plt.Rectangle((0, 0), 8, 7, fill=False, ec=INK, lw=.7, clip_on=False))
+    local.text(4, 3.5, "6 × 5", ha="center", va="center")
+    for x, y, label in [(7.5, 3.5, "1"), (3.5, 6.5, "2"), (7.5, 6.5, "3")]:
+        local.text(x, y, label, fontsize=8, color="white", ha="center", va="center")
+    local.annotate("", (6.28, 5.28), (7.22, 6.22),
+                   arrowprops=dict(arrowstyle="-|>", color=INK, lw=1.25, shrinkA=0, shrinkB=0))
     save(fig, "halos.svg")
 
 
