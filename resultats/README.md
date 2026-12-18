@@ -2,7 +2,17 @@
 
 [Rapport de décembre](../rapport/fiche.pdf) · [Données des figures](../rapport/README.md) · [Retour au projet](../README.md)
 
-**Décision.** Pour le cas du cours sur cet ASUS, garder 8 rangs MPI × 1 thread comme point de comparaison et 4 rangs × 2 threads comme variante hybride. Les deux placements gagnent des blocs. La première série ne permet pas de désigner un vainqueur systématique.
+Sur l’ASUS Ryzen 7 7735HS, le placement à huit rangs MPI et un thread par rang obtient le meilleur débit médian. Il arrive en tête dans trois blocs sur cinq. Quatre rangs à deux threads remportent les deux autres blocs. Les mesures portent sur le cas de von Kármán à Re = 96.
+
+## Retrouver les données du rapport
+
+| Question | Données à consulter | Vérification possible |
+|---|---|---|
+| Le sillage oscille-t-il ? | [Cartes de vitesse](sillage.npz) et [sondes](sondes.csv) | Comparer les vitesses de part et d’autre du cylindre aux 401 instants enregistrés. |
+| Où commence l’erreur de l’ancien solveur ? | [Cellules en défaut par colonne](entree.csv) et [écarts par image](propagation.csv) | Retrouver le premier écart local et le premier échec du checksum. |
+| Qu’apporte le changement de propagation ? | [Deux contrôles à un rang](propagation.zip) | Comparer les empreintes des trois variantes et examiner `propagation.diff`. |
+| Les découpages MPI conservent-ils les champs ? | [Empreintes et écarts maximaux](validation.csv) et [journaux de validation](validation.zip) | Comparer la colonne `sha256_champs_ordre_global` pour les trois placements. |
+| Comment retrouver l’accélération de ×6,478 ? | [Les 25 essais](essais.csv) et [journaux de mesure](mesures.zip) | Associer les temps à un et huit rangs par numéro de bloc et calculer la médiane des cinq rapports. |
 
 ## Machine et protocole
 
@@ -59,4 +69,12 @@ Médiane et [minimum–maximum] sur cinq essais par ligne. Les rapports sont cal
 
 ## Reproduction
 
-Depuis la racine du dépôt, après la compilation et le téléchargement décrits dans le [README](../README.md), recalculer la synthèse avec `python3 script/bilan.py resultats/essais.csv`. Les journaux d’origine résident dans `build/mesures-20261217-230545/`. Pour refaire la campagne sur cet ASUS branché en profil performance, lancer `python3 script/mesurer.py`. Il faut disposer de la révision `aefd439` dans l’historique Git. Le script extrait l’ancien code dans un nouveau dossier, supprime l’affichage par pas et imprime la durée mesurée avec neuf décimales. Le calcul de référence AoS reste limité à un rang.
+Depuis la racine du dépôt, Python suffit pour recalculer la synthèse à partir du CSV.
+
+```bash
+python3 script/bilan.py resultats/essais.csv
+```
+
+Dans le bloc 3, les lignes `soa` à 1 × 1 et 8 × 1 renvoient à `bloc-3-5.log` et `bloc-3-3.log` dans [mesures.zip](mesures.zip). Les durées de 8,132742197 s et 1,255401022 s donnent un rapport de 6,478 après arrondi. Cette paire correspond à la médiane des cinq rapports. Le [guide des figures](../rapport/README.md#origine-des-figures) décrit comment redessiner les graphiques à partir des mêmes données.
+
+Pour refaire la campagne sur l’ASUS, suivre les [instructions de compilation](../README.md#reproduire-sur-linux), récupérer la [référence TOP-26](../script/README.md#retrouver-la-référence-top-26) puis lancer `python3 script/mesurer.py` sur secteur avec le profil de performance actif. Le script extrait la révision `aefd439` dans un nouveau dossier, désactive l’affichage par pas et imprime la durée avec neuf décimales. Le calcul historique AoS se limite à un rang. Les journaux du 17 décembre restent dans `build/mesures-20261217-230545/` sur l’ASUS.
