@@ -63,7 +63,6 @@
 }
 
 #pagebreak()
-#v(0.55fr)
 #heading(level: 1, numbering: none)[Résumé]
 Comment accélérer la simulation d’un sillage de von Kármán tout en conservant les résultats du code du cours ? Pour comparer les temps, il faut d’abord vérifier que le découpage de la grille conserve les champs calculés, puis compter une seule fois les cellules du domaine global.
 
@@ -72,7 +71,6 @@ Sur la grille de 800 × 160 du projet CHP203-TOP, la comparaison cellule par c
 Sur l’ASUS équipé d’un Ryzen 7 7735HS, le débit médian du solveur corrigé passe de 15,733 à 101,959 millions de mises à jour de cellules par seconde entre un et huit rangs MPI, avec un thread par rang. Sur cinq paires de calculs de 1 000 pas, l’accélération médiane atteint 6,478 et varie de 6,168 à 6,523. La variante hybride à quatre rangs et deux threads par rang termine en tête dans deux des cinq blocs.
 #v(4mm)
 #text(size: 10pt)[Le projet initial a été réalisé en binôme par Masten OUNNAS et Prince-Marcel MASSAMBA. Ce document présente la reprise individuelle de décembre 2026. La couverture montre la norme de la vitesse calculée au pas 20 000, dont l’échelle figure page #context link(<champ>, str(counter(page).at(<champ>).first())).]
-#v(1fr)
 
 #pagebreak()
 #heading(level: 1)[Modélisation du sillage]

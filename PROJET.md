@@ -12,7 +12,7 @@ Le projet reste centré sur le sillage de von Kármán du [cours CHP203-TOP](htt
 
 Sur l’ASUS Ryzen 7 7735HS, le [contrôle isolé de la propagation](resultats/README.md#contrôle-de-la-propagation-du-18-décembre) reprend le cas du cours sur 800 × 160 cellules à un rang et un thread. Les deux essais de chaque version sur 1 000 pas donnent des fichiers identiques entre répétitions. Remplacer la seule propagation dans `c3af033` suffit à reproduire les 21 sorties du solveur corrigé. Les [sommes et écarts](resultats/propagation.csv) expliquent pourquoi la somme imprimée coïncide au pas 50 quand 5 614 cellules ont déjà dépassé le seuil. [Journaux des deux essais](resultats/propagation.zip)
 
-Le résumé occupe la page 2, après le sommaire. Les pages 5 et 6 du rapport distinguent ce contrôle à un rang du test D2Q9 réparti entre quatre rangs. Le schéma suit la direction 7 du rang 3 au rang 0 par le rang 2. Les pages 7 et 8 reprennent les durées du bloc 3 des [25 essais du 17 décembre](resultats/essais.csv) pour retrouver le débit et l’accélération médiane. Aucune nouvelle mesure de performance le 18 décembre. Les sources du solveur et le rapport du binôme sont inchangés.
+Le résumé commence en haut de sa page dédiée, page 2 après le sommaire. Les pages 5 et 6 du rapport distinguent ce contrôle à un rang du test D2Q9 réparti entre quatre rangs. Le schéma suit la direction 7 du rang 3 au rang 0 par le rang 2. Les pages 7 et 8 reprennent les durées du bloc 3 des [25 essais du 17 décembre](resultats/essais.csv) pour retrouver le débit et l’accélération médiane. Aucune nouvelle mesure de performance le 18 décembre. Les sources du solveur et le rapport du binôme sont inchangés.
 
 ## Prochaine étape
 
