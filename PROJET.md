@@ -1,19 +1,35 @@
-# Point de reprise LBM · 18 décembre 2026
+# Du projet de M1 à la validation du solveur LBM
 
-Le projet reste centré sur le sillage de von Kármán du [cours CHP203-TOP](https://dssgabriel.github.io/CHP203-TOP/project/). La version corrigée de ce [dépôt](https://github.com/Masten-repo/solveur-lbm-optimisation-mpi) intègre le travail de la branche locale `reprise/validation-mpi`. La [révision d’origine](https://github.com/Masten-repo/solveur-lbm-optimisation-mpi/tree/c3af033b393110c02ff14cf3d6b45f3b64d5fcb6) reste accessible dans l’historique.
+[Rapport de décembre](rapport/fiche.pdf) · [Données et mesures](resultats/) · [Compilation et tests](README.md#reproduire-sur-linux)
 
-## État de la reprise
+Masten OUNNAS et Prince-Marcel MASSAMBA ont réalisé le projet [CHP203-TOP](https://dssgabriel.github.io/CHP203-TOP/project/) en M1 CHPS à l’UVSQ, Université Paris-Saclay. En décembre 2026, Masten OUNNAS a repris le même cas de von Kármán pour vérifier la solution numérique et mesurer le débit du solveur corrigé sur CPU.
 
-- Le [cas TOP-26](config-reference.txt) passe les 401 contrôles du cours pour chacun des trois calculs complets. Les tests de transport couvrent les coins et les neuf directions. Les débits corrigés utilisent le travail global et la durée du rang le plus lent. Le [bilan des essais](resultats/README.md) distingue les deux références de performance.
-- Le [rapport Typst de décembre](rapport/fiche.pdf) et le [README](README.md) présentent les résultats corrigés. Le [guide du rapport](rapport/README.md) relie les six figures à leurs données. Le [PDF d’avril](RAPPORT_TOP.pdf) reste un document historique du binôme. Les facteurs ×18 et ×960 de sa conclusion sont obsolètes.
-- Le clonage de la branche `main` ne dépend plus de la récupération de `ref_results.raw` par Git LFS. Le fichier du cours reste sur l’ASUS. Le script `script/reference.py` permet de le récupérer et de le vérifier ailleurs. Les tests rapides et la génération des figures fonctionnent hors ligne avec les dépendances installées.
+## Quelle version consulter ?
 
-## Relecture du 18 décembre
+| Document ou fichier | Rôle |
+|---|---|
+| [Rapport scientifique de décembre](rapport/fiche.pdf) | Modèle D2Q9, corrections, comparaison au cours et mesures MPI/OpenMP sur le Ryzen 7 7735HS. |
+| [Guide du rapport](rapport/README.md) | Source Typst, bibliographie et données de chaque figure. |
+| [Rapport du binôme d’avril](RAPPORT_TOP.pdf) | Étapes du projet initial. Les facteurs ×18 et ×960 de sa conclusion sont obsolètes. |
+| [Ancienne version du solveur](https://github.com/Masten-repo/solveur-lbm-optimisation-mpi/tree/c3af033b393110c02ff14cf3d6b45f3b64d5fcb6) | Révision `c3af033` utilisée pour reproduire le défaut de propagation. |
+| [Archives LaTeX](report/) et [anciens outils de profilage](profiling/) | Fichiers de travail du projet initial. Le journal [res.txt](res.txt) conserve des échecs de checksum antérieurs à la correction. |
 
-Sur l’ASUS Ryzen 7 7735HS, le [contrôle isolé de la propagation](resultats/README.md#contrôle-de-la-propagation-du-18-décembre) reprend le cas du cours sur 800 × 160 cellules à un rang et un thread. Les deux essais de chaque version sur 1 000 pas donnent des fichiers identiques entre répétitions. Remplacer la seule propagation dans `c3af033` suffit à reproduire les 21 sorties du solveur corrigé. Les [sommes et écarts](resultats/propagation.csv) expliquent pourquoi la somme imprimée coïncide au pas 50 quand 5 614 cellules ont déjà dépassé le seuil. [Journaux des deux essais](resultats/propagation.zip)
+## Pourquoi les conclusions ont changé
 
-Le résumé commence en haut de sa page dédiée, page 2 après le sommaire. Les pages 5 et 6 du rapport distinguent ce contrôle à un rang du test D2Q9 réparti entre quatre rangs. Le schéma suit la direction 7 du rang 3 au rang 0 par le rang 2. Les pages 7 et 8 reprennent les durées du bloc 3 des [25 essais du 17 décembre](resultats/essais.csv) pour retrouver le débit et l’accélération médiane. Aucune nouvelle mesure de performance le 18 décembre. Les sources du solveur et le rapport du binôme sont inchangés.
+### La propagation omettait les populations des cellules fantômes
 
-## Reproduire les résultats
+Au pas 50, le programme du cours et l’ancien solveur affichent le même checksum alors que 5 614 cellules dépassent le seuil de comparaison. Le défaut apparaît sur un seul rang, près de l’entrée du canal.
 
-Suivre les [instructions de compilation et de validation](README.md#reproduire-sur-linux) à partir de `main`. Pour retrouver les conclusions du rapport, comparer les [sommes au pas 50](resultats/propagation.csv) en page 5 et recalculer l’accélération du [bloc 3](resultats/essais.csv) en page 8. Conserver le cas et les paramètres du cours pour toute comparaison ultérieure.
+Le 18 décembre, sur l’ASUS Ryzen 7 7735HS, le [contrôle isolé de la propagation](resultats/README.md#contrôle-de-la-propagation-du-18-décembre) a comparé trois versions sur 800 × 160 cellules pendant 1 000 pas, à un rang et un thread. Remplacer la seule fonction `propagation` de `c3af033` suffit à reproduire les 21 sorties du solveur corrigé. Les deux exécutions par version donnent des fichiers identiques entre répétitions. [Écarts par image](resultats/propagation.csv) · [Journaux des deux essais](resultats/propagation.zip)
+
+Les pages 5 et 6 du rapport distinguent ce contrôle du test de communication entre quatre tuiles. Ce dernier suit notamment une population de direction 7 qui passe du rang 3 au rang 0 par le rang 2. Le [contrôle complet de 20 000 pas](resultats/validation.csv) compare ensuite les deux champs exportés sur les 401 images du cours.
+
+### Le compteur multipliait le travail global par le nombre de rangs
+
+Un pas met à jour 128 000 cellules sur l’ensemble de la grille. L’ancienne formule comptait huit fois ce travail pour huit rangs MPI. Le facteur ×960 incluait de plus le délai artificiel du code de départ. Le rapport de décembre recalcule le débit à partir du nombre global de mises à jour et de la durée du rang le plus lent.
+
+Les pages 7 et 8 prennent l’exemple du bloc 3 des [25 essais du 17 décembre](resultats/essais.csv). Sur cinq paires de calculs de 1 000 pas, passer d’un à huit rangs avec un thread par rang accélère le même solveur de ×6,478 en médiane (×6,168 à ×6,523). Le [protocole](resultats/README.md#comparaison-à-travail-fixé) précise ce que chaque comparaison permet de conclure.
+
+## Repères pour reproduire l’étude
+
+La branche `main` contient le solveur corrigé, les tests et les extraits nécessaires pour redessiner les six figures. Le clonage et les tests rapides sont indépendants de Git LFS. Le fichier volumineux du cours est récupéré à la demande par [reference.py](script/reference.py). Les données brutes et les contrôles du 18 décembre sont répertoriés dans le [bilan des expériences](resultats/README.md).
